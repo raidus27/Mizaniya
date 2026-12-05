@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102a43">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="حساباتي">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>حساباتي | إدارة الأموال الشخصية</title>
+<style>
+:root{--navy:#102a43;--blue:#176b87;--teal:#1b998b;--bg:#f3f6f9;--card:#fff;--text:#172b4d;--muted:#718096;--line:#e5ebf1;--red:#c94c4c;--green:#16866b;--gold:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(120deg,#102a43,#176b87);color:white;padding:24px 18px 30px}
+.wrap{max-width:1050px;margin:auto}header .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:23px;font-weight:800}.sub{font-size:13px;opacity:.8;margin-top:6px}
+.currency{background:#ffffff20;border:1px solid #ffffff40;color:white;padding:8px 10px;border-radius:10px}
+main{max-width:1050px;margin:-14px auto 40px;padding:0 14px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 16px #18344d0a}
+.stat{padding:16px}.stat .label{color:var(--muted);font-size:12px}.stat .value{font-size:22px;font-weight:800;margin-top:10px;overflow-wrap:anywhere}.stat small{color:var(--muted);font-size:11px}
+.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}.gold{color:var(--gold)}
+.tabs{display:flex;gap:8px;overflow:auto;padding:18px 0 12px}
+.tab{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--text);padding:11px 15px;border-radius:11px;font-weight:700;cursor:pointer}
+.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.layout{display:grid;grid-template-columns: minmax(0,1.25fr) minmax(280px,.75fr);gap:14px}
+.panel{padding:18px;margin-bottom:14px}.panel h2{font-size:17px;margin:0 0 15px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}
+label{font-size:12px;color:var(--muted);font-weight:700}
+input,select,textarea{width:100%;border:1px solid #dce4ec;border-radius:10px;padding:12px;background:#fff;font:inherit;color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #176b8715}
+button{font:inherit}.primary{border:0;background:var(--teal);color:white;padding:12px 18px;border-radius:10px;font-weight:800;cursor:pointer}.secondary{border:1px solid var(--line);background:white;padding:10px 13px;border-radius:10px;cursor:pointer;color:var(--text)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.listhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.listhead h2{margin:0}
+.search{max-width:230px;padding:9px 11px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}.item-title{font-weight:800;font-size:14px}.meta{font-size:11px;color:var(--muted);margin-top:5px}
+.amount{font-weight:800;white-space:nowrap}.item-actions{display:flex;gap:6px;margin-top:7px}.tiny{font-size:11px;padding:6px 8px;border-radius:7px}
+.empty{text-align:center;padding:28px 8px;color:var(--muted);font-size:13px}
+.notice{font-size:12px;color:var(--muted);line-height:1.8;background:#f7fafc;padding:11px;border-radius:10px}
+.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;padding:11px 7px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px}
+.budget-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.budget-stat{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfdff}.budget-stat .label{font-size:12px;color:var(--muted)}.budget-stat .value{font-size:20px;font-weight:800;margin-top:8px;overflow-wrap:anywhere}.progress{height:10px;background:#e8eef3;border-radius:20px;overflow:hidden;margin:12px 0}.progress>div{height:100%;background:var(--teal);width:0%;transition:width .2s}.footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.stat .value{font-size:19px}header{padding-top:20px}}
+@media(max-width:390px){.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.brand{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div><div class="brand">حساباتي <span style="font-size:12px;font-weight:400">●</span></div><div class="sub">إدارة ديونك ومصاريف منزلك بسهولة</div></div><select class="currency" id="currency"><option value="دج">الدينار الجزائري (دج)</option></select></div></header>
+<main>
+<section class="cards">
+ <div class="card stat"><div class="label">لك عند الناس</div><div class="value green" id="lentTotal">0 دج</div><small>المبالغ المتبقية لك</small></div>
+ <div class="card stat"><div class="label">عليك للناس</div><div class="value red" id="borrowedTotal">0 دج</div><small>المبالغ المتبقية عليك</small></div>
+ <div class="card stat"><div class="label">مصاريف المنزل</div><div class="value gold" id="expensesTotal">0 دج</div><small>إجمالي المصاريف المسجلة</small></div>
+ <div class="card stat"><div class="label">المبلغ المدخر</div><div class="value green" id="netTotal">0 دج</div><small>إجمالي ما ادخرته وسجلته</small></div>
+</section>
+<nav class="tabs">
+ <button class="tab active" data-tab="lent">أقرضت الناس</button>
+ <button class="tab" data-tab="borrowed">اقترضت من الناس</button>
+ <button class="tab" data-tab="expenses">مصاريف المنزل</button>
+ <button class="tab" data-tab="all">كل العمليات</button>
+ <button class="tab" data-tab="budget">الميزانية والادخار</button>
+</nav>
+<section class="panel hidden" id="budgetPanel">
+ <div class="listhead"><h2>ميزانية الشهر والادخار</h2><input id="budgetMonth" type="month" class="search" style="max-width:180px"></div>
+ <div class="formgrid"><div class="field"><label>ميزانية هذا الشهر (دج)</label><input id="monthlyBudget" type="number" min="0" step="0.01" placeholder="أدخل ميزانيتك الشهرية"></div><div class="field" style="justify-content:end"><button class="primary" id="saveBudget" type="button">حفظ الميزانية</button></div></div>
+ <div class="budget-grid"><div class="budget-stat"><div class="label">الميزانية المحددة</div><div class="value blue" id="budgetValue">0 دج</div></div><div class="budget-stat"><div class="label">مصاريف الشهر</div><div class="value gold" id="monthExpenses">0 دج</div></div><div class="budget-stat"><div class="label">المتبقي المتوقع ادخاره</div><div class="value green" id="expectedSaving">0 دج</div></div></div>
+ <div class="label">استهلاك الميزانية</div><div class="progress"><div id="budgetProgress"></div></div><p class="notice" id="budgetMessage">أدخل ميزانيتك الشهرية، وستُخصم منها مصاريف المنزل المسجلة في الشهر المختار تلقائياً.</p>
+ <div style="height:1px;background:var(--line);margin:18px 0"></div><h2>إضافة مبلغ إلى الادخار</h2><p class="notice">في نهاية الشهر، يمكنك تسجيل المبلغ الذي وضعته فعلياً جانباً. سيُحفظ في سجل الادخار ولا يغيّر مصاريفك.</p>
+ <div class="formgrid" style="margin-top:12px"><div class="field"><label>المبلغ الذي ادخرته (دج)</label><input id="savingAmount" type="number" min="1" step="0.01" placeholder="مثال: 5000"></div><div class="field"><label>تاريخ الادخار</label><input id="savingDate" type="date"></div><div class="field full"><label>ملاحظة (اختياري)</label><input id="savingNote" placeholder="مثلاً: ادخار نهاية الشهر"></div></div>
+ <div class="actions"><button class="primary" id="addSaving" type="button">إضافة إلى الادخار</button></div>
+ <div class="budget-grid"><div class="budget-stat"><div class="label">الادخار المسجل يدوياً</div><div class="value green" id="savedTotal">0 دج</div></div><div class="budget-stat"><div class="label">المتبقي بعد تسجيل الادخار</div><div class="value blue" id="unallocated">0 دج</div></div><div class="budget-stat"><div class="label">نسبة المصاريف من الميزانية</div><div class="value gold" id="spentPercent">0%</div></div></div>
+ <h2 style="margin-top:18px">سجل الادخار لهذا الشهر</h2><div id="savingEntries"></div>
+</section>
+<div class="layout" id="mainLayout">
+<section class="panel">
+ <h2 id="formTitle">تسجيل مبلغ أقرضته لشخص</h2>
+ <form id="entryForm">
+ <div class="formgrid">
+  <div class="field" id="personField"><label id="personLabel">اسم الشخص</label><input id="person" placeholder="مثال: أحمد" required></div>
+  <div class="field"><label>المبلغ (دج)</label><input id="amount" type="number" min="1" step="0.01" placeholder="0.00" required></div>
+  <div class="field"><label>التاريخ</label><input id="date" type="date" required></div>
+  <div class="field" id="categoryField"><label>التصنيف</label><select id="category"><option>الطعام والمواد الغذائية</option><option>الكهرباء والغاز</option><option>الماء</option><option>الكراء</option><option>الصحة والدواء</option><option>النقل</option><option>التسوق والمنزل</option><option>الأطفال</option><option>أخرى</option></select></div>
+  <div class="field full"><label>ملاحظة (اختياري)</label><input id="note" placeholder="تفاصيل إضافية..."></div>
+ </div>
+ <div class="actions"><button class="primary" type="submit" id="saveBtn">حفظ العملية</button><button class="secondary hidden" type="button" id="cancelEdit">إلغاء التعديل</button></div>
+ </form>
+ <p class="notice" style="margin-top:14px">عند تسجيل تسديد جزء من دين، استخدم زر «تسجيل تسديد» في سجل العملية لتحديث المبلغ المتبقي تلقائياً.</p>
+</section>
+<section class="panel">
+ <div class="listhead"><h2 id="listTitle">سجل الأموال التي أقرضتها</h2><input class="search" id="search" placeholder="ابحث بالاسم..."></div>
+ <div id="entries"></div>
+</section>
+</div>
+<section class="panel">
+ <div class="listhead"><h2>النسخ الاحتياطي</h2></div>
+ <p class="notice">بياناتك محفوظة في هذا المتصفح على هذا الجهاز. صدّر نسخة احتياطية بانتظام، خاصة قبل تغيير الهاتف أو مسح بيانات المتصفح.</p>
+ <div class="actions"><button class="secondary" id="exportBtn">تصدير نسخة احتياطية</button><label class="secondary" style="cursor:pointer">استيراد نسخة احتياطية<input type="file" id="importFile" accept="application/json" style="display:none"></label><button class="secondary" id="csvBtn">تصدير CSV</button><button class="secondary" id="clearBtn" style="color:var(--red)">حذف جميع البيانات</button></div>
+</section>
+<div class="footer">حساباتي · بياناتك تبقى في متصفحك ولا تُرسل إلى أي خادم</div>
+</main>
+<script>
+const KEY='hisabati_records_v1', BUDGET_KEY='hisabati_budgets_v1', SAVING_KEY='hisabati_savings_v1';
+let records=JSON.parse(localStorage.getItem(KEY)||'[]'), budgets=JSON.parse(localStorage.getItem(BUDGET_KEY)||'{}'), savings=JSON.parse(localStorage.getItem(SAVING_KEY)||'[]'), tab='lent', editing=null;
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toLocaleString('ar-DZ',{maximumFractionDigits:2})+' دج';
+const today=()=>new Date().toISOString().slice(0,10);
+$('date').value=today();$('savingDate').value=today();$('budgetMonth').value=today().slice(0,7);
+function save(){localStorage.setItem(KEY,JSON.stringify(records));localStorage.setItem(BUDGET_KEY,JSON.stringify(budgets));localStorage.setItem(SAVING_KEY,JSON.stringify(savings));render()}
+function totals(){
+ const sum=(type)=>records.filter(x=>x.type===type).reduce((s,x)=>s+Math.max(0,x.amount-x.paid),0);
+ const lent=sum('lent'),borrowed=sum('borrowed'),expenses=records.filter(x=>x.type==='expenses').reduce((s,x)=>s+x.amount,0);
+ $('lentTotal').textContent=money(lent);$('borrowedTotal').textContent=money(borrowed);$('expensesTotal').textContent=money(expenses);$('netTotal').textContent=money(savings.reduce((s,x)=>s+Number(x.amount||0),0));
+}
+function setTab(t){
+ tab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+ const isBudget=t==='budget';$('budgetPanel').classList.toggle('hidden',!isBudget);$('mainLayout').classList.toggle('hidden',isBudget);if(isBudget){renderBudget();return;}
+ const expense=t==='expenses';$('personField').classList.toggle('hidden',expense);$('person').required=!expense;$('categoryField').classList.toggle('hidden',!expense);
+ $('formTitle').textContent=expense?'تسجيل مصروف منزلي':t==='borrowed'?'تسجيل مبلغ اقترضته من شخص':'تسجيل مبلغ أقرضته لشخص';
+ $('personLabel').textContent='اسم الشخص';$('listTitle').textContent=t==='all'?'كل العمليات':t==='lent'?'سجل الأموال التي أقرضتها':t==='borrowed'?'سجل الأموال التي اقترضتها':'سجل مصاريف المنزل';
+ render();
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+$('entryForm').onsubmit=e=>{
+ e.preventDefault();const type=tab==='all'?'lent':tab;
+ const rec={id:editing||Date.now().toString(),type,person:$('person').value.trim(),amount:Number($('amount').value),paid:editing?(records.find(x=>x.id===editing)?.paid||0):0,date:$('date').value,category:$('category').value,note:$('note').value.trim()};
+ if(editing){records=records.map(x=>x.id===editing?{...x,...rec}:x)}else records.unshift(rec);
+ editing=null;$('entryForm').reset();$('date').value=today();$('saveBtn').textContent='حفظ العملية';$('cancelEdit').classList.add('hidden');save();
+};
+$('cancelEdit').onclick=()=>{editing=null;$('entryForm').reset();$('date').value=today();$('saveBtn').textContent='حفظ العملية';$('cancelEdit').classList.add('hidden')};
+function render(){
+ totals();const q=$('search').value.trim().toLowerCase();
+ const arr=records.filter(x=>(tab==='all'||x.type===tab)&&(`${x.person} ${x.category} ${x.note}`).toLowerCase().includes(q));
+ if(!arr.length){$('entries').innerHTML='<div class="empty">لا توجد عمليات مسجلة هنا حتى الآن.</div>';return}
+ $('entries').innerHTML=arr.map(x=>{
+ const debt=x.type!=='expenses',remaining=Math.max(0,x.amount-(x.paid||0));
+ const typeLabel=x.type==='lent'?'أقرضت':x.type==='borrowed'?'اقترضت':'مصروف';
+ const sub=x.type==='expenses'?x.category:`${x.paid?`سُدّد ${money(x.paid)} · `:''}المتبقي ${money(remaining)}`;
+ return `<div class="item"><div style="min-width:0"><div class="item-title">${esc(x.person||x.category)} <span class="meta">· ${typeLabel}</span></div><div class="meta">${esc(x.date)} · ${esc(x.note||sub)}</div>${debt?`<div class="meta">${sub}</div>`:''}<div class="item-actions"><button class="secondary tiny" onclick="editRec('${x.id}')">تعديل</button>${debt&&remaining>0?`<button class="secondary tiny" onclick="repay('${x.id}')">تسجيل تسديد</button>`:''}<button class="secondary tiny" style="color:var(--red)" onclick="delRec('${x.id}')">حذف</button></div></div><div class="amount ${x.type==='lent'?'green':x.type==='borrowed'?'red':'gold'}">${money(x.amount)}</div></div>`;
+ }).join('');
+}
+function renderBudget(){
+ const month=$('budgetMonth').value||today().slice(0,7),budget=Number(budgets[month]||0);
+ const costs=records.filter(x=>x.type==='expenses'&&String(x.date||'').startsWith(month)).reduce((a,x)=>a+Number(x.amount||0),0);
+ const saved=savings.filter(x=>String(x.date||'').startsWith(month)).reduce((a,x)=>a+Number(x.amount||0),0),expected=budget-costs,unallocated=expected-saved,pct=budget>0?Math.round(costs/budget*100):0;
+ $('monthlyBudget').value=budgets[month]??'';$('budgetValue').textContent=money(budget);$('monthExpenses').textContent=money(costs);$('expectedSaving').textContent=money(expected);$('savedTotal').textContent=money(saved);$('unallocated').textContent=money(unallocated);$('spentPercent').textContent=pct+'%';$('budgetProgress').style.width=Math.max(0,Math.min(100,pct))+'%';
+ $('budgetMessage').textContent=budget===0?'أدخل ميزانيتك الشهرية، وستُخصم منها مصاريف المنزل المسجلة في الشهر المختار تلقائياً.':expected>=0?`بعد خصم المصاريف، يتبقى ${money(expected)} يمكن أن تدخره هذا الشهر.`:`لقد تجاوزت مصاريفك الميزانية بمقدار ${money(-expected)}.`;
+ const list=savings.filter(x=>String(x.date||'').startsWith(month)).sort((a,b)=>b.date.localeCompare(a.date));$('savingEntries').innerHTML=list.length?list.map(x=>`<div class="item"><div><div class="item-title">ادخار ${money(x.amount)}</div><div class="meta">${esc(x.date)} · ${esc(x.note||'إضافة يدوية')}</div><div class="item-actions"><button class="secondary tiny" style="color:var(--red)" onclick="deleteSaving('${x.id}')">حذف</button></div></div><div class="amount green">${money(x.amount)}</div></div>`).join(''):'<div class="empty">لم تسجل أي مبلغ ادخار لهذا الشهر بعد.</div>';
+}
+$('budgetMonth').addEventListener('change',renderBudget);
+$('saveBudget').onclick=()=>{const m=$('budgetMonth').value,n=Number($('monthlyBudget').value);if(!m||!Number.isFinite(n)||n<0){alert('اختر الشهر وأدخل ميزانية صحيحة.');return}budgets[m]=n;save();renderBudget();alert('تم حفظ ميزانية الشهر.')};
+$('addSaving').onclick=()=>{const amount=Number($('savingAmount').value),date=$('savingDate').value;if(!Number.isFinite(amount)||amount<=0||!date){alert('أدخل مبلغاً صحيحاً وتاريخ الادخار.');return}savings.unshift({id:Date.now().toString(),amount,date,note:$('savingNote').value.trim()});$('savingAmount').value='';$('savingNote').value='';save();renderBudget()};
+window.deleteSaving=id=>{if(confirm('هل تريد حذف مبلغ الادخار هذا؟')){savings=savings.filter(x=>x.id!==id);save();renderBudget()}};
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.editRec=id=>{const x=records.find(r=>r.id===id);if(!x)return;setTab(x.type);editing=id;$('person').value=x.person||'';$('amount').value=x.amount;$('date').value=x.date;$('category').value=x.category||'أخرى';$('note').value=x.note||'';$('saveBtn').textContent='حفظ التعديلات';$('cancelEdit').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})};
+window.repay=id=>{const x=records.find(r=>r.id===id);const left=x.amount-(x.paid||0);const n=Number(prompt(`المبلغ المتبقي ${money(left)}. أدخل مبلغ التسديد:`));if(!Number.isFinite(n)||n<=0)return;if(n>left){alert('مبلغ التسديد أكبر من المبلغ المتبقي.');return}x.paid=(x.paid||0)+n;save()};
+window.delRec=id=>{if(confirm('هل تريد حذف هذه العملية؟')){records=records.filter(x=>x.id!==id);save()}};
+$('search').oninput=render;
+$('exportBtn').onclick=()=>{download('hisabati-backup.json',JSON.stringify({records,budgets,savings},null,2),'application/json')};
+$('csvBtn').onclick=()=>{const rows=[['النوع','الاسم/التصنيف','المبلغ','المسدد','التاريخ','ملاحظة'],...records.map(x=>[x.type,x.person||x.category,x.amount,x.paid||0,x.date,x.note||''])];download('hisabati.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8')};
+function download(name,data,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(confirm('سيتم استبدال البيانات الحالية. هل تتابع؟')){if(Array.isArray(d)){records=d;budgets={};savings=[];}else if(d&&Array.isArray(d.records)){records=d.records;budgets=d.budgets||{};savings=d.savings||[];}else throw 0;save();alert('تم استيراد النسخة الاحتياطية.')}}catch{alert('الملف غير صالح.')}e.target.value=''};
+$('clearBtn').onclick=()=>{if(confirm('تحذير: سيتم حذف جميع العمليات نهائياً من هذا المتصفح. هل أنت متأكد؟')){records=[];budgets={};savings=[];save()}};
+render();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+ window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(console.error));
+}
+</script>
+</body></html>
